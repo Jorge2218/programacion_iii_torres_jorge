@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Body, Injectable, BadRequestException } from '@nestjs/common';
 import { isModuleNamespaceObject } from 'util/types';
 
 @Injectable()
@@ -74,19 +74,88 @@ export class PracticaService {
         };
     }
 
-    
+
     areaTriangulo(base: string, altura: string):
-        any{
+        any {
         let baseNumber: number = Number(base);
         let alturaNumber: number = Number(altura);
-        let area : number = (baseNumber+alturaNumber)/2;
+        let area: number = (baseNumber + alturaNumber) / 2;
 
         return {
-            mensaje:"Operacion exitosa",
+            mensaje: "Operacion exitosa",
             base: baseNumber,
             altura: alturaNumber,
             area: area
         };
     }
 
-}
+
+    prom2(data: any): any {
+        let promedio: number = (data.nota1 + data.nota2 + data.nota3) / 3;
+
+        return {
+            mensaje: "Consulta Exitosa",
+            nombre: data.nombre,
+            apellido: data.apellido,
+            edad: data.edad,
+            nota1: data.nota1,
+            nota2: data.nota2,
+            nota3: data.nota3,
+            promedio: promedio,
+            estado: promedio >= 7 ? "Aprobado" : "Reprobado"
+        };
+    }
+    // ── 5. Estadísticas: un arreglo que llega en el cuerpo ───────────────
+    estadisticas(numeros: number[]) {
+        if (!Array.isArray(numeros) || numeros.length === 0) {
+            throw new BadRequestException('Envía un arreglo "numeros" con al menos un valor');
+        }
+        if (numeros.some((n) => typeof n !== 'number' || Number.isNaN(n))) {
+            throw new BadRequestException('Todos los elementos deben ser números');
+        }
+
+        const ordenados = [...numeros].sort((x, y) => x - y);
+        const suma = numeros.reduce((acc, n) => acc + n, 0);
+        const mitad = Math.floor(ordenados.length / 2);
+
+        return {
+            cantidad: numeros.length,
+            suma,
+            promedio: Number((suma / numeros.length).toFixed(2)),
+            minimo: ordenados[0],
+            maximo: ordenados[ordenados.length - 1],
+            mediana: ordenados.length % 2 !== 0
+                ? ordenados[mitad]
+                : Number(((ordenados[mitad - 1] + ordenados[mitad]) / 2).toFixed(2)),
+        };
+    }
+
+    // ── 6. FizzBuzz: lógica clásica, salida como arreglo ─────────────────
+    fizzBuzz(hasta: number): string[] {
+        if (hasta < 1 || hasta > 1000) {
+            throw new BadRequestException('El límite debe estar entre 1 y 1000');
+        }
+
+        const salida: string[] = [];
+        for (let i = 1; i <= hasta; i++) {
+            if (i % 15 === 0) salida.push('FizzBuzz');
+            else if (i % 3 === 0) salida.push('Fizz');
+            else if (i % 5 === 0) salida.push('Buzz');
+            else salida.push(String(i));
+        }
+        return salida;
+    }
+
+    // ── 7. Palíndromo: normalización de texto ────────────────────────────
+    esPalindromo(texto: string): { original: string; normalizado: string; esPalindromo: boolean } {
+        const normalizado = texto
+            .toLowerCase()
+            .normalize('NFD')               // separa la letra de su tilde
+            .replace(/[̀-ͯ]/g, '') // elimina las tildes
+            .replace(/[^a-z0-9]/g, '');      // elimina espacios y signos
+
+        const invertido = [...normalizado].reverse().join('');
+
+        return { original: texto, normalizado, esPalindromo: normalizado === invertido };
+    }
+}  

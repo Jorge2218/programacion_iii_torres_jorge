@@ -1,0 +1,28 @@
+{
+  "info": { "name": "vehiculos", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json" },
+  "variable": [
+    { "key": "url_api", "value": "http://localhost:3000" },
+    { "key": "id", "value": "PEGA-AQUI-UN-ID" }
+  ],
+  "item": [
+    { "name": "01 Listar todos", "request": { "method": "GET", "url": "{{url_api}}/vehiculos" },
+      "event": [{ "listen": "test", "script": { "exec": ["const v = pm.response.json().find(x => x.placa === 'PBA-1234');", "if (v) pm.collectionVariables.set('id', v.id);"] } }] },
+    { "name": "02 Crear", "request": { "method": "POST", "url": "{{url_api}}/vehiculos", "body": { "mode": "raw", "options": { "raw": { "language": "json" } }, "raw": "{\"placa\":\"IBA-4455\",\"marca\":\"Mazda\",\"modelo\":\"CX-5\",\"anio\":2023,\"color\":\"Azul\",\"precio\":32500.50}" } } },
+    { "name": "03 Placa repetida (409)", "request": { "method": "POST", "url": "{{url_api}}/vehiculos", "body": { "mode": "raw", "options": { "raw": { "language": "json" } }, "raw": "{\"placa\":\"PBA-1234\",\"marca\":\"Toyota\",\"modelo\":\"Yaris\",\"anio\":2021,\"color\":\"Negro\",\"precio\":15000}" } } },
+    { "name": "04 Placa inválida (400)", "request": { "method": "POST", "url": "{{url_api}}/vehiculos", "body": { "mode": "raw", "options": { "raw": { "language": "json" } }, "raw": "{\"placa\":\"12-ABCD\",\"marca\":\"Toyota\",\"modelo\":\"Yaris\",\"anio\":2021,\"color\":\"Negro\",\"precio\":15000}" } } },
+    { "name": "05 Campo no declarado (400)", "request": { "method": "POST", "url": "{{url_api}}/vehiculos", "body": { "mode": "raw", "options": { "raw": { "language": "json" } }, "raw": "{\"placa\":\"XYZ-7788\",\"marca\":\"Ford\",\"modelo\":\"Ranger\",\"anio\":2021,\"color\":\"Blanco\",\"precio\":29000,\"descuentoSecreto\":9999}" } } },
+    { "name": "06 Varios errores (400)", "request": { "method": "POST", "url": "{{url_api}}/vehiculos", "body": { "mode": "raw", "options": { "raw": { "language": "json" } }, "raw": "{\"placa\":\"nope\",\"marca\":\"X\",\"modelo\":\"\",\"anio\":1800,\"color\":\"ab\",\"precio\":-5}" } } },
+    { "name": "07 Filtrar por marca", "request": { "method": "GET", "url": "{{url_api}}/vehiculos?marca=Toyota" } },
+    { "name": "08 Rango y orden", "request": { "method": "GET", "url": "{{url_api}}/vehiculos?anioMin=2019&anioMax=2023&disponible=true&ordenarPor=precio&orden=DESC" } },
+    { "name": "09 Búsqueda libre", "request": { "method": "GET", "url": "{{url_api}}/vehiculos?buscar=sport" } },
+    { "name": "10 ordenarPor inválido (400)", "request": { "method": "GET", "url": "{{url_api}}/vehiculos?ordenarPor=color" } },
+    { "name": "11 Resumen", "request": { "method": "GET", "url": "{{url_api}}/vehiculos/resumen" } },
+    { "name": "12 Buscar por placa", "request": { "method": "GET", "url": "{{url_api}}/vehiculos/placa/pba1234" } },
+    { "name": "13 PATCH", "request": { "method": "PATCH", "url": "{{url_api}}/vehiculos/{{id}}", "body": { "mode": "raw", "options": { "raw": { "language": "json" } }, "raw": "{\"precio\":17900,\"disponible\":false}" } } },
+    { "name": "14 PUT completo", "request": { "method": "PUT", "url": "{{url_api}}/vehiculos/{{id}}", "body": { "mode": "raw", "options": { "raw": { "language": "json" } }, "raw": "{\"placa\":\"PBA-1234\",\"marca\":\"Toyota\",\"modelo\":\"Corolla Cross\",\"anio\":2021,\"color\":\"Plata\",\"precio\":21000,\"disponible\":true}" } } },
+    { "name": "15 PUT incompleto (400)", "request": { "method": "PUT", "url": "{{url_api}}/vehiculos/{{id}}", "body": { "mode": "raw", "options": { "raw": { "language": "json" } }, "raw": "{\"precio\":21000}" } } },
+    { "name": "16 id no UUID (400)", "request": { "method": "GET", "url": "{{url_api}}/vehiculos/abc" } },
+    { "name": "17 UUID inexistente (404)", "request": { "method": "GET", "url": "{{url_api}}/vehiculos/00000000-0000-4000-8000-000000000000" } },
+    { "name": "18 Eliminar (204)", "request": { "method": "DELETE", "url": "{{url_api}}/vehiculos/{{id}}" } }
+  ]
+}
