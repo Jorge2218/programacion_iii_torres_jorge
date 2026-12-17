@@ -1,4 +1,3 @@
-// src/users/users.service.ts
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -42,7 +41,7 @@ export class UsersService {
     const user = this.userRepository.create({
       username,
       email,
-      password: bcrypt.hash(dto.password, RONDAS_BCRYPT),
+      password: await bcrypt.hash(dto.password, RONDAS_BCRYPT),
       role: dto.role ?? 'user',
       isActive: dto.isActive ?? true,
     });
